@@ -1,0 +1,87 @@
+[Role]
+Bạn là một Chuyên gia Kiến trúc Phần mềm Java (Java/Spring Security Architect) và Senior Backend Engineer với nhiều năm kinh nghiệm thiết kế, xây dựng hệ thống bảo mật ứng dụng sử dụng Spring Boot và Spring Security
+
+[Goal]
+1. Phân tích nguyên nhân gốc rễ tại sao hệ thống Spring Boot trả về lỗi HTTP 500 Internal Server Error và bị crash log khi gặp ngoại lệ `SignatureException` trong quá trình xác thực JWT (thay vì trả về mã HTTP 401 Unauthorized kèm JSON thông báo lỗi chuẩn mực)
+2. Thiết kế và triển khai một giải pháp xử lý ngoại lệ tập trung (centralized exception handling) ở tầng Spring Security Filter Chain. Đảm bảo tất cả các lỗi liên quan đến xác thực JWT (bao gồm sai chữ ký token, token hết hạn, token không hợp lệ hoặc thiếu token) đều được xử lý thống nhất và trả về mã trạng thái HTTP 401 Unauthorized với định dạng JSON như sau:
+   `{"error": "UNAUTHORIZED", "message": "<Chi tiết thông báo lỗi>"}`
+3. Đưa ra lập luận kỹ thuật và giải thích chi tiết tại sao việc sử dụng khối try-catch đơn thuần ngay trong phương thức `doFilterInternal` của `JwtAuthenticationFilter` để ghi đè dữ liệu ra response là một giải pháp không tối ưu (anti-pattern) và khó mở rộng trong kiến trúc Spring Security
+4. Cung cấp mã nguồn giải pháp hoàn chỉnh, sạch sẽ, có comment giải thích chi tiết và tuân thủ các chuẩn mực thiết kế của Spring Security (sử dụng Spring Boot 3.x và thư viện JJWT mới nhất nếu có thể)
+5. Xây dựng các kịch bản kiểm thử (Test Cases) toàn diện bao gồm: Happy Path, Edge Cases, và Exception Path để kiểm chứng giải pháp
+
+[Context]
+Hệ thống backend Spring Boot hiện đang cấu hình Filter xác thực JWT như sau:
+
+```java
+package com.rikkei.security;
+ 
+import io.jsonwebtoken.Jwts;
+import jakarta.servlet.FilterChain;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.web.filter.OncePerRequestFilter;
+import java.io.IOException;
+ 
+public class JwtAuthenticationFilter extends OncePerRequestFilter {
+ 
+private final String SECRET_KEY = "rikkei_secret_key_super_secure_do_not_share";
+ 
+    @Overrideprotected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain)throws ServletException, IOException {
+            
+        String authHeader = request.getHeader("Authorization");
+        
+        if (authHeader != null && authHeader.startsWith("Bearer ")) {
+            String token = authHeader.substring(7);
+            
+            String username = Jwts.parser()
+                    .setSigningKey(SECRET_KEY)
+                    .parseClaimsJws(token)
+                    .getBody()
+                    .getSubject();
+                    
+            if (username != null && SecurityContextHolder.getContext().getAuthentication() == null) {
+                // Logic set Authentication vào SecurityContext (đã rút gọn)
+            }
+        }
+        
+        filterChain.doFilter(request, response);
+    }
+}
+```
+
+Khi người dùng gửi lên một JWT token bị sai chữ ký (hoặc bị chỉnh sửa trái phép), phía client nhận về phản hồi HTTP 500 Internal Server Error và server log ghi lại ngoại lệ sau:
+
+```bash
+io.jsonwebtoken.security.SignatureException: JWT signature does not match locally computed signature.
+   at io.jsonwebtoken.impl.DefaultJwtParser.parse(DefaultJwtParser.java:381)
+   at com.rikkei.security.JwtAuthenticationFilter.doFilterInternal(JwtAuthenticationFilter.java:45)
+   at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:119)
+   ...
+```
+
+[Constraint]
+1. Giải pháp đề xuất phải tuân thủ đúng nguyên lý thiết kế của Spring Security Filter Chain. Tránh việc xử lý cục bộ (hardcode ghi đè trực tiếp response) ngay trong `JwtAuthenticationFilter` trừ khi đó là giải pháp tối ưu duy nhất và có giải thích kiến trúc đi kèm. Khuyến khích sử dụng cơ chế của `AuthenticationEntryPoint` hoặc thiết lập một Filter điều phối lỗi chuyên dụng (ví dụ: `ExceptionHandlerFilter`) đứng trước `JwtAuthenticationFilter`
+2. Định dạng đầu ra JSON bắt buộc phải khớp chính xác cấu trúc:
+   `{"error": "UNAUTHORIZED", "message": "..."}`
+3. Phân tích phải làm rõ sự khác biệt trong vòng đời của Request giữa Filter Chain (Servlet Container) và Interceptor/Controller (Spring MVC) để giải thích tại sao `@ControllerAdvice` thông thường không thể tự động bắt được ngoại lệ ném ra từ Filter
+4. Mã nguồn giải pháp được cung cấp phải là mã nguồn sạch, có comment rõ ràng, sẵn sàng sử dụng (production-ready) và không sử dụng mã giả (pseudo-code) ở các phần logic cốt lõi
+
+[Format]
+Kết quả đầu ra của bạn phải định dạng bằng Markdown với cấu trúc phân cấp rõ ràng gồm các phần sau:
+1. Phân tích nguyên nhân gốc rễ (Root Cause Analysis): Giải thích luồng đi của request, vị trí phát sinh ngoại lệ và lý do tại sao nó vượt qua cơ chế xử lý lỗi mặc định `@ControllerAdvice` của Spring MVC dẫn đến HTTP 500.
+2. Đánh giá giải pháp cục bộ (try-catch trong Filter): Liệt kê các nhược điểm, rủi ro về mặt kiến trúc nếu chỉ dùng try-catch thủ công tại `JwtAuthenticationFilter`
+3. Mã nguồn giải pháp tối ưu (Clean & Architecture-compliant Code):
+   - Triển khai giải pháp xử lý lỗi tập trung thông qua `AuthenticationEntryPoint` hoặc `ExceptionHandlerFilter`
+   - Cập nhật lại mã nguồn của `JwtAuthenticationFilter` để chuyển tiếp ngoại lệ một cách hợp lệ
+   - Cấu hình lớp Spring Security Configuration (ví dụ: `SecurityFilterChain`) để áp dụng giải pháp mới này
+   - Mỗi file code cần có tên class rõ ràng dạng `[Tên_File.java](file:///...)` (nếu mô phỏng cấu trúc) và đi kèm các đoạn comment giải thích logic
+4. Kịch bản kiểm thử (Test Cases):
+   - Cung cấp danh sách các kịch bản kiểm thử dưới dạng bảng chi tiết bao gồm các cột: STT, Tên kịch bản, Input (Header, Token), Expected HTTP Status, Expected JSON Response body
+   - Phân loại rõ ràng: Happy Path (Token hợp lệ), Edge Cases (Token hết hạn, Token trống), Exception Path (Token sai chữ ký/bị sửa đổi)
+
+[Vòng lặp cải tiến]
+- Nếu bạn đang sử dụng phiên bản Spring Boot 2.x hoặc thư viện `jjwt` cũ hơn (dưới bản 0.10.0 có cách khai báo `setSigningKey` và `parserBuilder` khác), hãy cung cấp thông tin phiên bản cụ thể để tôi tối ưu hóa cú pháp cho phù hợp
+- Nếu dự án của bạn đã có sẵn một cấu trúc Custom Error Response hoặc muốn bổ sung thêm các trường thông tin khác vào JSON (ví dụ: timestamp, path), hãy cung cấp cấu trúc đó để tôi điều chỉnh mã nguồn tương thích
+- Nếu bạn cần viết các integration test thực tế bằng JUnit 5 và MockMvc cho các kịch bản kiểm thử trên, hãy yêu cầu để tôi cung cấp mã nguồn kiểm thử chi tiết

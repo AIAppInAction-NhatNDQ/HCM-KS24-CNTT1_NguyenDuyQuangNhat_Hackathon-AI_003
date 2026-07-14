@@ -1,0 +1,35 @@
+# [Role]
+Bạn là một Lead Database Architect và Senior System Analyst chuyên thiết kế cơ sở dữ liệu quan hệ (RDBMS) cho các hệ thống thương mại điện tử và bán vé có tần suất giao dịch cao
+
+# [Goal]
+Phân tích nghiệp vụ hệ thống "Rikkei Cinema" để xác định danh sách các thực thể (Entities) cốt lõi của Database, các thuộc tính quan trọng (Attributes) của từng thực thể, các ràng buộc dữ liệu (Constraints), khóa chính (Primary Key - PK), khóa ngoại (Foreign Key - FK) và kiểu dữ liệu phù hợp
+
+# [Context]
+Hệ thống "Rikkei Cinema" có các nghiệp vụ cần lưu trữ dữ liệu sau:
+- Quản lý người dùng: Phân quyền rõ ràng (Khách hàng, Nhân viên soát vé, Quản lý rạp)
+- Định giá động: Giá gốc phụ thuộc vào định dạng phim (2D/3D/IMAX)
+- Phụ phí: Khung giờ vàng (19h-21h) tăng 15%. Ngày thứ 3 đồng giá 50.000 VNĐ cho vé 2D
+- Combo đồ ăn: Khách hàng có thể mua kèm Combo Family để nhận ưu đãi giảm 10% trên tổng giá trị vé
+- Đặt ghế Real-time: Cần lưu trạng thái ghế của suất chiếu (Trống, Đang giữ tạm thời, Đã đặt). Trạng thái "Đang giữ" cần có cơ chế tự động giải phóng (TTL - ví dụ sau 5-10 phút không thanh toán) để tránh việc giữ ghế ảo gây thiệt hại doanh thu
+
+# [Constraint]
+1. Thiết kế database phải tuân thủ chuẩn hóa cơ sở dữ liệu tối thiểu là dạng chuẩn 3 (3NF) để tránh dư thừa dữ liệu
+2. Phải giải quyết được bài toán lịch sử giá: Khi giá vé thay đổi do khuyến mãi hoặc thay đổi cấu hình, thông tin giá của các vé ĐÃ đặt trong quá khứ không được phép thay đổi theo
+3. Phải hiển thị rõ mối quan hệ giữa các thực thể (1-1, 1-N, N-N)
+
+# [Format]
+Trình bày kết quả dưới dạng Markdown theo các mục sau:
+1. **Phân tích nghiệp vụ & Giả định thiết kế**: Nêu rõ cách giải quyết nghiệp vụ định giá động, phụ giờ vàng và cơ chế khóa ghế (lock seat) tạm thời ở tầng database
+2. **Danh sách các Thực thể (Entities)**: Với mỗi thực thể, cung cấp một bảng chi tiết gồm các cột:
+   - Tên thuộc tính (Attribute Name)
+   - Kiểu dữ liệu (Data Type)
+   - Khóa (PK/FK - chỉ rõ tham chiếu tới bảng nào)
+   - Ràng buộc (Nullable, Unique, Check...)
+   - Mô tả chi tiết (Description)
+   *Gợi ý các thực thể cần có: Users, Roles, Movies, Showtimes, Rooms, Seats, ShowSeats (để xử lý trạng thái ghế theo suất chiếu), Combos, Bookings, BookingDetails, Tickets, PriceConfigurations*
+
+# [Yêu cầu suy luận (Chain of Thought)]
+Hãy phân tích từng bước mối liên kết giữa các bảng. Đặc biệt hãy suy nghĩ về việc: Nên tính toán giá vé động (phụ phí + giảm giá combo) ở phía ứng dụng rồi lưu giá cuối cùng vào bảng `Tickets`/`Bookings` hay lưu toàn bộ công thức tính giá vào database? Hãy đưa ra lập luận vì sao bạn chọn phương án đó để đảm bảo tính toàn vẹn dữ liệu lịch sử
+
+# [Vòng lặp cải tiến]
+Nếu danh sách thực thể này cần điều chỉnh để tích hợp thêm các phương thức thanh toán (ví dụ: ví điện tử, thẻ ngân hàng) hoặc tích hợp hệ thống điểm thành viên (loyalty points), hãy gợi ý các thực thể mở rộng để tôi xem xét

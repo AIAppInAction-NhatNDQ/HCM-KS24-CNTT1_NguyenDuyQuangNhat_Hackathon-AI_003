@@ -1,0 +1,119 @@
+Danh sách Entities
+1. User & Authentication Module
+Roles
+Users
+UserProfiles
+RefreshTokens
+2. Cinema Management Module
+CinemaClusters
+Cinemas
+Rooms
+Seats
+3. Movie Management Module
+Movies
+Genres
+MovieGenres (N-N)
+MovieFormats
+MovieFormatPrices
+4. Showtime Module
+Showtimes
+ShowSeats
+5. Pricing Module
+PriceConfigurations
+PriceRules
+6. Promotion Module
+Promotions
+PromotionConditions
+PromotionRewards
+7. Booking Module
+Bookings
+BookingSeats
+Tickets
+8. Food & Beverage Module
+ComboCategories
+Combos
+ComboItems
+BookingCombos
+9. Payment Module
+PaymentMethods
+Payments
+PaymentTransactions
+10. Membership Module
+MembershipLevels
+LoyaltyPoints
+LoyaltyPointHistories
+11. Notification Module
+NotificationTemplates
+Notifications
+NotificationLogs
+12. Audit & Logging Module
+AuditLogs
+13. System Configuration Module
+SystemConfigurations
+
+
+
+
+# Sơ đồ quan hệ tổng quát
+ROLE
+ └── USERS
+      ├── USER_PROFILE
+      ├── REFRESH_TOKEN
+      ├── BOOKINGS
+      │      ├── BOOKING_SEATS
+      │      │       └── TICKETS
+      │      ├── BOOKING_COMBOS
+      │      └── PAYMENTS
+      │              └── PAYMENT_TRANSACTIONS
+      │
+      ├── LOYALTY_POINTS
+      │      └── LOYALTY_POINT_HISTORIES
+      │
+      ├── NOTIFICATIONS
+      │      └── NOTIFICATION_LOGS
+      │
+      └── AUDIT_LOGS
+
+
+CINEMA_CLUSTER
+ └── CINEMA
+        └── ROOM
+              ├── SEAT
+              └── SHOWTIME
+                     └── SHOW_SEAT
+
+
+MOVIE
+ ├── MOVIE_GENRE
+ │      └── GENRE
+ │
+ ├── MOVIE_FORMAT_PRICE
+ │      └── MOVIE_FORMAT
+ │
+ └── SHOWTIME
+
+
+PRICE_CONFIGURATION
+ └── PRICE_RULE
+
+
+PROMOTION
+ ├── PROMOTION_CONDITION
+ └── PROMOTION_REWARD
+
+
+COMBO_CATEGORY
+ └── COMBO
+        ├── COMBO_ITEM
+        └── BOOKING_COMBO
+
+
+PAYMENT_METHOD
+ └── PAYMENT
+
+
+MEMBERSHIP_LEVEL
+ └── LOYALTY_POINT
+
+
+SYSTEM_CONFIGURATION

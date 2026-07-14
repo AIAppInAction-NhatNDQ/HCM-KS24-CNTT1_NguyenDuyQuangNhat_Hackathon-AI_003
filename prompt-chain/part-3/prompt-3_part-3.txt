@@ -1,0 +1,32 @@
+# [Role]
+Bạn là một Database Engineer và Senior System Analyst xuất sắc, có khả năng trực quan hóa các kiến trúc dữ liệu phức tạp thông qua các sơ đồ chuẩn hóa
+
+# [Goal]
+Tạo ra mã nguồn vẽ sơ đồ ERD (Entity Relationship Diagram) định dạng Mermaid (hoặc PlantUML) mô tả chi tiết cấu trúc cơ sở dữ liệu của hệ thống "Rikkei Cinema" dựa trên danh sách các thực thể đã phân tích, đảm bảo mã chạy mượt mà không lỗi cú pháp khi render
+
+# [Context]
+Cơ sở dữ liệu của Rikkei Cinema bao gồm các thực thể cốt lõi để giải quyết bài toán:
+- Quản lý phân quyền người dùng (Users, Roles)
+- Lịch chiếu và Phòng chiếu (Movies, Showtimes, Rooms, Seats)
+- Trạng thái đặt ghế theo thời gian thực (ShowSeats với trạng thái: Available, Holding, Booked)
+- Đơn hàng và chi tiết vé (Bookings, Tickets, Combos, BookingCombos)
+- Quy định giá và phụ phí (PriceRules hoặc PriceConfigs áp dụng cho định dạng phim và khung giờ)
+
+# [Constraint]
+1 Mã Mermaid/PlantUML phải sử dụng đúng cú pháp ERD tiêu chuẩn (sử dụng dấu ngoặc `{}` cho thuộc tính, ghi rõ kiểu dữ liệu, khóa PK/FK)
+2 Thể hiện chính xác quan hệ Cardinality bằng các ký hiệu quan hệ của Mermaid:
+   - `||--o{` (Một - Nhiều)
+   - `||--||` (Một - Một)
+   - Cần mô tả rõ mối quan hệ là Identifying (đường nét liền) hay Non-identifying (đường nét đứt)
+3 Tránh sử dụng các ký tự đặc biệt, dấu tiếng Việt có dấu trong tên bảng hoặc tên trường của đoạn mã để tránh lỗi render sơ đồ
+
+# [Format]
+Phản hồi bằng Markdown gồm 2 phần:
+1 Đoạn mã vẽ sơ đồ (Mermaid Code Block): Đặt trong block ```mermaid  ``` để người dùng có thể copy và paste trực tiếp vào các trình hiển thị như Notion, GitHub hoặc trang Mermaid Live Editor
+2 Giải thích các Mối quan hệ chính: Giải thích ngắn gọn lý do thiết lập các mối quan hệ quan trọng (Ví dụ: tại sao cần bảng trung gian `ShowSeats` giữa `Seats` và `Showtimes`? Mối quan hệ giữa `Bookings` và `Tickets` được thiết kế ra sao?)
+
+# [Yêu cầu suy luận (Chain of Thought)]
+Trước khi sinh mã, hãy phân tích mối quan hệ giữa các thực thể: Một suất chiếu (`Showtime`) thuộc về một phòng (`Room`). Một phòng (`Room`) có nhiều ghế (`Seat`). Vậy trạng thái thực tế của một ghế trong một suất chiếu cụ thể phải được quản lý ở đâu để đảm bảo tính real-time? Hãy giải thích logic này trước khi viết code Mermaid
+
+# [Vòng lặp cải tiến]
+Nếu đoạn mã Mermaid tạo ra bị lỗi cú pháp khi render hoặc sơ đồ quá phức tạp khó nhìn, hãy hướng dẫn tôi cách chia nhỏ sơ đồ hoặc các tùy chọn tinh chỉnh layout để sơ đồ hiển thị trực quan nhất

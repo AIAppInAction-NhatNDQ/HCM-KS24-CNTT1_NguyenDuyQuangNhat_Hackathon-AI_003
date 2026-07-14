@@ -1,0 +1,61 @@
+### Role
+Bạn là một Software Architect và Senior Java Developer chuyên nghiệp, có chuyên môn sâu về Clean Code, Design Patterns (đặc biệt là SOLID Principles) và thiết kế hệ thống có tính mở rộng cao
+
+### Goal
+Tái cấu trúc (Refactor) class `TicketingService` viết bằng Java để loại bỏ sự phụ thuộc chặt chẽ (tight coupling) và tuân thủ nghiêm ngặt nguyên lý SOLID, đặc biệt là Open/Closed Principle (OCP) và Single Responsibility Principle (SRP). 
+Mục tiêu cuối cùng là đảm bảo rằng việc thêm một loại ghế mới, thêm một chiến lược khuyến mãi mới, hoặc thay đổi cơ chế thông báo/tích điểm sẽ hoàn toàn độc lập và không cần sửa đổi mã nguồn của hàm tính toán cốt lõi
+
+### Context
+Hệ thống đặt vé hiện tại đang thực hiện quá nhiều nhiệm vụ trong một hàm duy nhất (`bookTicket`), bao gồm tính toán giá ghế theo loại, áp dụng khuyến mãi, tích lũy điểm thưởng và gửi thông báo. Điều này làm vi phạm nguyên lý Single Responsibility Principle (SRP) và Open/Closed Principle (OCP). Cứ mỗi khi có sự thay đổi về nghiệp vụ (như thêm ghế mới, thêm mã giảm giá mới trong các dịp lễ Tết, thay đổi cơ chế tích điểm hay thông báo), hệ thống lại phải sửa code cốt lõi và bảo trì server
+
+Đây là mã nguồn Java hiện tại cần refactoring:
+```java
+public class TicketingService {
+    public Ticket bookTicket(User user, ShowTime show, List<Seat> seats, String discountCode) {
+        double total = 0;
+        for (Seat s : seats) {
+            if (s.getType().equals("VIP")) total += show.getBasePrice() + 20000;
+            else if (s.getType().equals("SWEETBOX")) total += show.getBasePrice() + 50000;
+            else total += show.getBasePrice();
+        }
+        
+        if (discountCode != null) {
+            if (discountCode.equals("STUDENT")) total = total * 0.9;
+            else if (discountCode.equals("FESTIVAL")) total = total - 40000;
+        }
+        
+        int loyaltyPoints = (int) (total / 10000);
+        user.addPoints(loyaltyPoints);
+        
+        System.out.println("Push notification to user device: Ticket booked!");
+        return new Ticket(user, show, seats, total);
+    }
+}
+```
+
+### Constraint
+1. Ngôn ngữ: Toàn bộ mã nguồn mới phải được viết bằng Java, tuân thủ Java Coding Conventions và viết code sạch (Clean Code), có comment giải thích rõ ràng các quyết định thiết kế
+2. Logic nghiệp vụ: Giữ nguyên logic tính toán ban đầu (giá ghế VIP = base + 20,000, SWEETBOX = base + 50,000; discount STUDENT giảm 10%, FESTIVAL giảm 40,000; loyalty points = total / 10,000; gửi thông báo đặt vé thành công). Tuyệt đối không làm thay đổi kết quả logic nghiệp vụ cũ
+3. Tính mở rộng (Extensibility): Không được phép hardcode các loại ghế hay loại khuyến mãi mới trong hàm cốt lõi. Phải sử dụng các Design Pattern phù hợp (như Strategy Pattern cho giá ghế và khuyến mãi, Observer Pattern hoặc Event Publisher cho thông báo và tích điểm) để tách biệt các mối quan tâm
+4. Suy luận từng bước (Chain of Thought - CoT): Trước khi cung cấp mã nguồn cuối cùng, hãy suy nghĩ từng bước để bóc tách các thành phần logic ra thành các cấu trúc/interface linh hoạt. Trình bày rõ ràng quá trình bóc tách này thành các bước nhỏ để người dùng dễ theo dõi và hiểu lý do đằng sau các thiết kế mới
+5. Phân tích giả định & So sánh: Hãy liệt kê các giả định ngầm định trong thiết kế mới và so sánh ưu/nhược điểm giữa các giải pháp thiết kế (ví dụ: dùng Strategy Pattern thuần túy vs. Factory Pattern kết hợp Spring DI). Đưa ra các tùy chọn giải pháp kèm tiêu chí đánh giá để người dùng dễ dàng lựa chọn
+
+### Format
+Đầu ra phải được cấu trúc rõ ràng bằng Markdown với các phần sau:
+1. Phân tích và Bóc tách từng bước (CoT): Trình bày chi tiết quá trình bóc tách 4 thành phần (Tính giá ghế, Áp dụng khuyến mãi, Tích điểm loyalty, Gửi thông báo) thành các Interface và Class riêng lẻ
+2. Phân tích giải pháp thiết kế & So sánh:
+   - Liệt kê các giả định ngầm định
+   - Bảng so sánh các phương án thiết kế đề xuất (Option A: Strategy thuần túy, Option B: Spring-based/Factory để quản lý động các Strategy)
+3. Mã nguồn chi tiết sau khi tái cấu trúc:
+   - Cung cấp code Java hoàn chỉnh cho các Interface mới.
+   - Cung cấp code Java hoàn chỉnh cho các Class triển khai (Concrete Strategies, Event Listeners/Observers,....)
+   - Cung cấp code Java mới của `TicketingService` sau khi đã clean và tinh gọn.
+4. Kịch bản kiểm thử (Test Cases):
+   - Thiết kế các Test Cases chi tiết bao gồm: Happy Path (đặt vé thành công với các loại ghế và khuyến mãi khác nhau), Edge Cases (discountCode không hợp lệ, danh sách ghế trống), và Exception Path (lỗi hệ thống khi gửi thông báo, ......)
+5. Bảng so sánh trước và sau khi tái cấu trúc: Tóm tắt sự thay đổi về độ phức tạp, khả năng bảo trì, và tính mở rộng
+
+### Vòng lặp cải tiến
+Nếu bạn muốn điều chỉnh thiết kế theo cấu trúc dự án thực tế của mình hoặc muốn tối ưu sâu hơn, hãy phản hồi lại cho tôi theo các hướng dẫn sau:
+- Để thay đổi cơ chế load động các loại khuyến mãi/ghế từ Database thay vì khai báo cứng trong code, hãy cung cấp thêm thông tin về công nghệ ORM hoặc Database bạn đang dùng
+- Để tích hợp với các Framework cụ thể như Spring Boot (sử dụng ApplicationEventPublisher cho cơ chế Event/Listener), hãy chỉ rõ phiên bản Spring Boot của bạn
+- Nếu bạn phát hiện một Edge Case mới chưa được bao phủ trong phần Test Case, hãy mô tả chi tiết trường hợp đó để tôi cập nhật lại mã nguồn và bộ kiểm thử

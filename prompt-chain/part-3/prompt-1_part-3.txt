@@ -1,0 +1,35 @@
+PROMPT 1: ĐỀ XUẤT GIẢI PHÁP CÔNG NGHỆ (TECH STACK)
+
+# [Role]
+Bạn là một Senior Solutions Architect và Lead System Analyst có hơn 10 năm kinh nghiệm trong việc thiết kế kiến trúc hệ thống phân tán, xử lý giao dịch quy mô lớn (High-Concurrency) và các ứng dụng thời gian thực (Real-time Applications) trong ngành giải trí và bán vé trực tuyến
+
+# [Goal]
+Đề xuất một bộ Tech Stack (Backend, Frontend, Database, Real-time Engine, DevOps) tối ưu, khả thi và hiện đại cho hệ thống bán vé rạp chiếu phim toàn diện "Rikkei Cinema", đồng thời đưa ra các lập luận thuyết phục cả đối tác kinh doanh (non-tech) lẫn đội ngũ phát triển (technical)
+
+# [Context]
+Tôi đang xây dựng nền tảng "Rikkei Cinema" với các nghiệp vụ cốt lõi sau:
+1. Quản lý người dùng: Khách hàng, Nhân viên soát vé, Quản lý rạp
+2. Định giá động: Giá gốc thay đổi theo định dạng phim (2D, 3D, IMAX)
+3. Phụ phí khung giờ: Khung giờ vàng (19h-21h) tăng 15%. Ngày thứ 3 đồng giá 50.000 VNĐ cho vé 2D
+4. Combo đồ ăn: Mua kèm Combo Family được giảm 10% trên tổng giá trị vé
+5. Đặt ghế Real-time: Khi một khách hàng bấm chọn ghế, ghế đó phải lập tức chuyển sang trạng thái "Đang giữ" trên màn hình của tất cả các khách hàng khác đang xem cùng suất chiếu đó để tránh xung đột đặt trùng (Double Booking)
+
+# [Constraint]
+1. Hệ thống phải đảm bảo tính nhất quán dữ liệu cực cao (ACID) đối với giao dịch đặt vé và thanh toán, nhưng cũng phải có độ trễ cực thấp (Low Latency) dưới 100ms đối với tính năng chọn ghế real-time
+2. Phải phân tích các giả định ngầm định về quy mô hệ thống (ví dụ: lưu lượng truy cập giờ cao điểm khi có phim bom tấn)
+3. Đề xuất công nghệ phải thực tế, có cộng đồng hỗ trợ mạnh mẽ, dễ tuyển dụng nhân sự và tối ưu chi phí vận hành Cloud
+
+# [Format]
+Vui lòng phản hồi theo cấu trúc phân cấp rõ ràng bằng Markdown như sau:
+1. Phân tích Giả định & Thách thức: Chỉ ra các thách thức kỹ thuật lớn nhất của dự án (đặc biệt là xung đột trạng thái ghế khi hàng nghìn người cùng chọn một ghế tại một thời điểm)
+2. So sánh Giải pháp Real-time: Lập bảng so sánh ít nhất 3 giải pháp xử lý trạng thái ghế real-time (ví dụ: WebSockets tự dựng, Socket.io, Server-Sent Events - SSE kết hợp Redis Pub/Sub, hoặc Firebase Realtime Database) theo các tiêu chí: Độ trễ, Khả năng chịu tải đồng thời, Độ phức tạp triển khai, Chi phí
+3. Bộ Tech Stack đề xuất: Liệt kê chi tiết Backend (ngôn ngữ/framework), Frontend, Database (SQL và NoSQL/In-memory Cache), Real-time Messaging, và Infrastructure kèm lý do chọn cụ thể
+4. Lập luận Thuyết phục Khách hàng:
+   - Đối với Stakeholder/Khách hàng (Ngôn ngữ kinh doanh: Tối ưu chi phí, trải nghiệm người dùng không bị gián đoạn, bảo mật)
+   - Đối với Tech Lead/Developers (Ngôn ngữ kỹ thuật: Tính mô-đun, khả năng mở rộng, dễ bảo trì, dễ viết unit test)
+
+# [Yêu cầu suy luận (Chain of Thought)]
+Hãy suy nghĩ từng bước thật kỹ. Đầu tiên, hãy phân tích nghiệp vụ giữ ghế real-time để thấy được bài toán Race Condition (nhiều người cùng click một ghế). Sau đó mới so sánh các giải pháp công nghệ giải quyết bài toán này trước khi đưa ra kiến trúc tổng thể
+
+# [Vòng lặp cải tiến]
+Nếu bạn cần thêm thông tin chi tiết về quy mô phòng chiếu trung bình, lưu lượng truy cập dự kiến (CCU) hoặc hạ tầng cloud hiện có của khách hàng để tối ưu hóa bộ Tech Stack, hãy đặt câu hỏi cho tôi trước khi đưa ra kết quả cuối cùng

@@ -1,0 +1,47 @@
+1. Tóm tắt giải pháp công nghệ
+
+Đề xuất sử dụng kiến trúc Modular Monolith kết hợp Event-Driven Architecture, giúp hệ thống dễ phát triển trong giai đoạn đầu nhưng vẫn sẵn sàng mở rộng thành Microservices khi quy mô tăng.
+
+Backend: Java 21 + Spring Boot 3
+Frontend: Next.js + React + Tailwind CSS
+Database: PostgreSQL
+Cache & Distributed Lock: Redis Cluster
+Real-time: Native WebSocket + Redis Pub/Sub
+Message Queue: Kafka
+Object Storage: AWS S3
+Container: Docker + Kubernetes (AWS EKS)
+Monitoring: Prometheus + Grafana + ELK
+CI/CD: GitHub Actions
+
+Đối với nghiệp vụ đặt ghế, hệ thống sử dụng Redis Distributed Lock (SETNX) để đảm bảo chỉ một người dùng có thể giữ một ghế tại cùng một thời điểm. Sau khi giữ ghế thành công, trạng thái được đồng bộ ngay lập tức đến tất cả người dùng đang xem cùng suất chiếu thông qua WebSocket và Redis Pub/Sub. Dữ liệu đặt vé và thanh toán chỉ được ghi vào PostgreSQL sau khi giao dịch hoàn tất nhằm đảm bảo tính nhất quán (ACID) và ngăn chặn hiện tượng đặt trùng ghế (Double Booking).
+
+
+
+2. Lý do lựa chọn giải pháp
+
+Đối với khách hàng (Business Perspective):
+- Trải nghiệm người dùng tốt: Ghế được cập nhật gần như tức thời (<100 ms), hạn chế tối đa tình trạng hai khách hàng cùng đặt một ghế.
+- Đảm bảo tính chính xác: Mọi giao dịch đặt vé và thanh toán đều được xử lý theo cơ chế ACID, tránh mất dữ liệu hoặc phát sinh vé không hợp lệ.
+- Khả năng mở rộng: Hệ thống có thể phục vụ hàng chục nghìn người dùng đồng thời trong các dịp mở bán phim bom tấn mà không cần thay đổi kiến trúc.
+- Tối ưu chi phí: Sử dụng PostgreSQL và Redis là các công nghệ mã nguồn mở, giúp giảm chi phí bản quyền. Kiến trúc Modular Monolith cũng tiết kiệm chi phí vận hành hơn Microservices ở giai đoạn đầu.
+- An toàn và bảo mật: Áp dụng JWT, OAuth2, HTTPS và quản lý secrets tập trung, đảm bảo dữ liệu khách hàng và giao dịch được bảo vệ.
+
+Đối với đội ngũ phát triển (Technical Perspective):
+- Dễ phát triển và bảo trì: Spring Boot có hệ sinh thái lớn, tài liệu phong phú và cộng đồng mạnh, giúp giảm thời gian phát triển.
+- Kiến trúc mô-đun: Các chức năng như Booking, Payment, Movie, Promotion và Notification được tách thành các module độc lập, dễ mở rộng và kiểm thử.
+- Khả năng mở rộng cao: Hệ thống API là stateless, hỗ trợ scale ngang. Redis Cluster và Kafka đáp ứng tốt các bài toán đồng thời và xử lý bất đồng bộ.
+- Hiệu năng cao: Redis xử lý việc giữ ghế và cache giúp giảm tải cho PostgreSQL, đồng thời WebSocket đảm bảo cập nhật trạng thái ghế theo thời gian thực.
+- Dễ kiểm thử: Kiến trúc tuân thủ SOLID và Clean Architecture, thuận lợi cho Unit Test, Integration Test và CI/CD.
+
+3. Nhận xét và phản biện
+Quan điểm: Đồng ý với đề xuất
+
+Giải pháp công nghệ trên phù hợp với mục tiêu xây dựng một hệ thống bán vé rạp chiếu phim ở quy mô doanh nghiệp vì đáp ứng được cả ba yếu tố quan trọng: tính nhất quán dữ liệu, khả năng xử lý đồng thời và khả năng mở rộng.
+
+Việc lựa chọn Spring Boot + PostgreSQL + Redis + WebSocket + Kafka là tổ hợp công nghệ đã được kiểm chứng trong nhiều hệ thống thương mại điện tử, ngân hàng và nền tảng đặt vé. Đây đều là các công nghệ trưởng thành (mature), có cộng đồng lớn, dễ tuyển dụng nhân sự và có tài liệu hỗ trợ phong phú.
+
+Đặc biệt, giải pháp Redis Distributed Lock kết hợp WebSocket giải quyết trực tiếp bài toán Race Condition khi nhiều người dùng cùng chọn một ghế, trong khi PostgreSQL đảm bảo tính ACID cho các giao dịch đặt vé và thanh toán. Sự kết hợp này vừa đảm bảo hiệu năng, vừa duy trì tính chính xác của dữ liệu.
+
+Tuy nhiên, cũng cần lưu ý rằng việc triển khai Kafka, Kubernetes và Redis Cluster sẽ làm tăng độ phức tạp của hệ thống và yêu cầu đội ngũ phát triển có kinh nghiệm về hạ tầng cũng như vận hành. Vì vậy, giải pháp này phù hợp với định hướng Enterprise hoặc các hệ thống dự kiến mở rộng trong tương lai, nhưng có thể là dư thừa đối với các dự án nhỏ hoặc chỉ mang tính chất học tập.
+
+Nhìn chung, đây là một đề xuất hợp lý vì cân bằng giữa hiệu năng, khả năng mở rộng, độ tin cậy và chi phí dài hạn, đồng thời tạo nền tảng để hệ thống phát triển bền vững khi số lượng người dùng và lưu lượng giao dịch tăng cao.
